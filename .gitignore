@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Raw data (download from UCI; not committed)
+data/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
