@@ -19,12 +19,11 @@ APP_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(APP_DIR))
 
 from explain import (  # noqa: E402
-    build_lime_explainer,
     compare_methods,
     display_name,
     lime_local,
+    load_explainers,
     make_bar_figure,
-    make_shap_explainer,
     shap_local,
 )
 
@@ -43,7 +42,6 @@ def load_assets():
     artifact = joblib.load(ARTIFACTS / "model.joblib")
     metadata = json.loads(
         (ARTIFACTS / "feature_metadata.json").read_text(encoding="utf-8"))
-    background = pd.read_csv(ARTIFACTS / "background.csv")
     examples = pd.read_csv(ARTIFACTS / "examples.csv")
 
     mlflow_path = ARTIFACTS / "mlflow_metadata.json"
@@ -53,10 +51,10 @@ def load_assets():
     )
 
     pipeline = artifact["pipeline"]
-    shap_explainer = make_shap_explainer(pipeline)
-    lime_bundle = build_lime_explainer(pipeline, background, metadata)
+    shap_explainer, lime_bundle = load_explainers(
+        ARTIFACTS / "explainers.joblib", pipeline, metadata)
     return (
-        artifact, metadata, background, examples, shap_explainer, lime_bundle,
+        artifact, metadata, examples, shap_explainer, lime_bundle,
         mlflow_metadata,
     )
 
@@ -64,7 +62,6 @@ def load_assets():
 (
     artifact,
     metadata,
-    background,
     examples,
     shap_explainer,
     lime_bundle,

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T18:52:12.085760+00:00",
+  "generated_at_utc": "2026-12-12T20:02:28.827385+00:00",
   "model_name": "XGBoost",
   "target": "readmit_30",
   "threshold": 0.5,
@@ -11,7 +11,9 @@
     "shap": "0.54.1",
     "lime": "0.2.0.1",
     "matplotlib": "3.11.2",
-    "streamlit": "1.68.0"
+    "streamlit": "1.68.0",
+    "cloudpickle": "3.1.3",
+    "joblib": "1.6.0"
   },
   "artifacts": {
     "model.joblib": {
@@ -20,19 +22,24 @@
       "role": "Fitted scikit-learn/XGBoost pipeline used for inference. Load only; never retrained."
     },
     "feature_metadata.json": {
-      "sha256": "7739325fb39ff569b6b7c2ae157cadc95219a3dfae3bfccb0d46875047fb08da",
-      "bytes": 9465,
+      "sha256": "05e9271cf39e6045c8c86b7a233022b2835331e3340da31ecd4c66cfe582da4c",
+      "bytes": 9518,
       "role": "Input schema (ranges, categories, defaults), test metrics and package versions."
     },
     "background.csv": {
       "sha256": "0196930ab49e6c11df361a5b457492e63ccee490405f485bb094658a413b838a",
       "bytes": 104352,
-      "role": "Training sample used to construct the LIME tabular explainer at startup."
+      "role": "Training sample used offline to build the LIME explainer stored in explainers.joblib."
     },
     "examples.csv": {
       "sha256": "056405dfe0ddc7f5e48bbb99fcda9017c9a871daa5afc14d0413fc9858676137",
       "bytes": 1229,
       "role": "De-identified example patients loaded by the Streamlit form."
+    },
+    "explainers.joblib": {
+      "sha256": "fb150c03f0276435416502b32d255ccd8dbec182f439a3592275d9126138db7d",
+      "bytes": 1570982,
+      "role": "Cloudpickle-serialized SHAP TreeExplainer and LIME TabularExplainer loaded at inference; never fitted at request time."
     },
     "mlflow_metadata.json": {
       "sha256": "dc74a2fd22682d6439595be5802b5db7c6b20227537bf88a60b7878be311fda6",
@@ -41,8 +48,9 @@
     }
   },
   "explainers": {
-    "shap": "shap.TreeExplainer is constructed from model.joblib at app startup.",
-    "lime": "LimeTabularExplainer is constructed from background.csv plus the categorical encoding in feature_metadata.json at app startup."
+    "shap": "shap.TreeExplainer is loaded from explainers.joblib at app startup.",
+    "lime": "LimeTabularExplainer is loaded from explainers.joblib; prediction closures are rebuilt against model.joblib and feature_metadata.json.",
+    "serialization": "cloudpickle, because LIME stores a locally defined kernel function."
   },
   "inference_policy": "The app only loads these artifacts. It never calls fit() or runs hyperparameter search when serving a prediction."
 }

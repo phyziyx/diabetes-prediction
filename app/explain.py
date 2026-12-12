@@ -1,11 +1,15 @@
 """Local explanation utilities for the Streamlit deployment.
 
-All functions operate on the fitted pipeline stored in app/artifacts/model.joblib.
-SHAP values are in log-odds (raw margin); LIME weights are in probability space.
+Functions operate on the fitted pipeline and the serialized explainers in
+app/artifacts/. SHAP values are in log-odds (raw margin); LIME weights are in
+probability space.
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import cloudpickle
 import numpy as np
 import pandas as pd
 
@@ -113,12 +117,8 @@ def shap_local(
     }
 
 
-def build_lime_explainer(
-    pipeline,
-    background: pd.DataFrame,
-    metadata: dict,
-) -> dict:
-    feature_columns = metadata["feature_columns"]
+def _lime_config(metadata: dict) -> tuple[list[str], list[str], list[str], dict]:
+    feature_columns = list(metadata["feature_columns"])
     categorical_columns = list(metadata["categorical"].keys())
     numeric_columns = [
         col for col in feature_columns if col not in categorical_columns
@@ -127,13 +127,53 @@ def build_lime_explainer(
         col: metadata["categorical"][col]["categories"]
         for col in categorical_columns
     }
+    return feature_columns, categorical_columns, numeric_columns, categories
+
+
+def _encode_lime_frame(
+    frame: pd.DataFrame,
+    feature_columns: list[str],
+    categorical_columns: list[str],
+    categories: dict,
+) -> pd.DataFrame:
+    encoded = frame[feature_columns].copy()
+    for col in categorical_columns:
+        encoded[col] = encoded[col].map(
+            {value: i for i, value in enumerate(categories[col])})
+    return encoded
+
+
+def make_lime_explainer(background: pd.DataFrame, metadata: dict):
+    feature_columns, categorical_columns, _, categories = _lime_config(metadata)
+    categorical_idx = [feature_columns.index(c) for c in categorical_columns]
+    categorical_names = {
+        feature_columns.index(col): categories[col]
+        for col in categorical_columns
+    }
+
+    return LimeTabularExplainer(
+        training_data=_encode_lime_frame(
+            background, feature_columns, categorical_columns, categories
+        ).to_numpy(dtype=float),
+        feature_names=feature_columns,
+        categorical_features=categorical_idx,
+        categorical_names=categorical_names,
+        class_names=["no readmission", "readmission"],
+        mode="classification",
+        discretize_continuous=False,
+        random_state=12,
+    )
+
+
+def lime_bundle(pipeline, explainer, metadata: dict) -> dict:
+    """Attach the prediction/encoding closures required by LIME."""
+    feature_columns, categorical_columns, numeric_columns, categories = (
+        _lime_config(metadata)
+    )
 
     def encode(frame: pd.DataFrame) -> pd.DataFrame:
-        encoded = frame[feature_columns].copy()
-        for col in categorical_columns:
-            encoded[col] = encoded[col].map(
-                {value: i for i, value in enumerate(categories[col])})
-        return encoded
+        return _encode_lime_frame(
+            frame, feature_columns, categorical_columns, categories)
 
     def predict(values: np.ndarray) -> np.ndarray:
         frame = pd.DataFrame(values, columns=feature_columns)
@@ -145,29 +185,66 @@ def build_lime_explainer(
             frame[col] = pd.to_numeric(frame[col], errors="coerce")
         return pipeline.predict_proba(frame)
 
-    categorical_idx = [feature_columns.index(c) for c in categorical_columns]
-    categorical_names = {
-        feature_columns.index(col): categories[col]
-        for col in categorical_columns
-    }
-
-    explainer = LimeTabularExplainer(
-        training_data=encode(background).to_numpy(dtype=float),
-        feature_names=feature_columns,
-        categorical_features=categorical_idx,
-        categorical_names=categorical_names,
-        class_names=["no readmission", "readmission"],
-        mode="classification",
-        discretize_continuous=False,
-        random_state=12,
-    )
-
     return {
         "explainer": explainer,
         "encode": encode,
         "predict": predict,
         "feature_columns": feature_columns,
     }
+
+
+def build_lime_explainer(
+    pipeline,
+    background: pd.DataFrame,
+    metadata: dict,
+) -> dict:
+    """Build a LIME explainer and its prediction closures (offline use)."""
+    return lime_bundle(
+        pipeline, make_lime_explainer(background, metadata), metadata)
+
+
+def save_explainers(
+    pipeline,
+    background: pd.DataFrame,
+    metadata: dict,
+    path: Path,
+) -> Path:
+    """Serialize the SHAP and LIME explainers used by the app.
+
+    LIME stores a locally defined kernel function, so standard pickle/joblib
+    cannot serialize it; cloudpickle is used instead. The payload also records
+    the feature schema so a mismatched metadata file fails loudly.
+    """
+    payload = {
+        "format_version": 1,
+        "feature_columns": list(metadata["feature_columns"]),
+        "shap_explainer": make_shap_explainer(pipeline),
+        "lime_explainer": make_lime_explainer(background, metadata),
+    }
+    path = Path(path)
+    with path.open("wb") as handle:
+        cloudpickle.dump(payload, handle)
+    return path
+
+
+def load_explainers(
+    path: Path,
+    pipeline,
+    metadata: dict,
+) -> tuple:
+    """Load the serialized SHAP/LIME explainers and rebuild LIME's closures."""
+    path = Path(path)
+    with path.open("rb") as handle:
+        payload = cloudpickle.load(handle)
+    if list(payload.get("feature_columns", [])) != list(
+        metadata["feature_columns"]
+    ):
+        raise ValueError(
+            "Saved explainers were built for a different feature schema.")
+    return (
+        payload["shap_explainer"],
+        lime_bundle(pipeline, payload["lime_explainer"], metadata),
+    )
 
 
 def lime_local(

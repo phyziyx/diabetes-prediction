@@ -13,8 +13,9 @@ ARTIFACTS = ROOT / "app" / "artifacts"
 ROLES = {
     "model.joblib": "Fitted scikit-learn/XGBoost pipeline used for inference. Load only; never retrained.",
     "feature_metadata.json": "Input schema (ranges, categories, defaults), test metrics and package versions.",
-    "background.csv": "Training sample used to construct the LIME tabular explainer at startup.",
+    "background.csv": "Training sample used offline to build the LIME explainer stored in explainers.joblib.",
     "examples.csv": "De-identified example patients loaded by the Streamlit form.",
+    "explainers.joblib": "Cloudpickle-serialized SHAP TreeExplainer and LIME TabularExplainer loaded at inference; never fitted at request time.",
     "mlflow_metadata.json": "Run IDs, registered model version and alias for lineage (optional at inference).",
 }
 
@@ -49,8 +50,9 @@ def main() -> None:
         "versions": metadata["versions"],
         "artifacts": files,
         "explainers": {
-            "shap": "shap.TreeExplainer is constructed from model.joblib at app startup.",
-            "lime": "LimeTabularExplainer is constructed from background.csv plus the categorical encoding in feature_metadata.json at app startup.",
+            "shap": "shap.TreeExplainer is loaded from explainers.joblib at app startup.",
+            "lime": "LimeTabularExplainer is loaded from explainers.joblib; prediction closures are rebuilt against model.joblib and feature_metadata.json.",
+            "serialization": "cloudpickle, because LIME stores a locally defined kernel function.",
         },
         "inference_policy": (
             "The app only loads these artifacts. It never calls fit() or "

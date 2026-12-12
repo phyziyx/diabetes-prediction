@@ -27,9 +27,11 @@ from sklearn.model_selection import train_test_split
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "app"))
 
 from diabetes_prediction.data import load_clean_data  # noqa: E402
 from diabetes_prediction.pipeline import make_xgb_pipeline  # noqa: E402
+from explain import save_explainers  # noqa: E402
 
 SEED = 12
 ARTIFACTS = ROOT / "app" / "artifacts"
@@ -101,7 +103,7 @@ def main() -> None:
         name: version(name)
         for name in [
             "scikit-learn", "xgboost", "pandas", "numpy", "shap", "lime",
-            "matplotlib", "streamlit",
+            "matplotlib", "streamlit", "cloudpickle", "joblib",
         ]
     }
 
@@ -138,6 +140,9 @@ def main() -> None:
     examples.insert(0, "example_id", [1, 2, 3])
     examples["actual_readmit_30"] = y_test.head(3).to_numpy()
     examples.to_csv(ARTIFACTS / "examples.csv", index=False)
+
+    save_explainers(
+        pipeline, background, metadata, ARTIFACTS / "explainers.joblib")
 
     # Reload and confirm predictions are unchanged.
     loaded = joblib.load(ARTIFACTS / "model.joblib")
