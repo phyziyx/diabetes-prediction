@@ -1,0 +1,48 @@
+{
+  "generated_at_utc": "2026-12-12T18:52:12.085760+00:00",
+  "model_name": "XGBoost",
+  "target": "readmit_30",
+  "threshold": 0.5,
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "shap": "0.54.1",
+    "lime": "0.2.0.1",
+    "matplotlib": "3.11.2",
+    "streamlit": "1.68.0"
+  },
+  "artifacts": {
+    "model.joblib": {
+      "sha256": "20391d251763eaa044d92e29b66d596eca0439f2a4b4439740adfee52ed2d47f",
+      "bytes": 547100,
+      "role": "Fitted scikit-learn/XGBoost pipeline used for inference. Load only; never retrained."
+    },
+    "feature_metadata.json": {
+      "sha256": "7739325fb39ff569b6b7c2ae157cadc95219a3dfae3bfccb0d46875047fb08da",
+      "bytes": 9465,
+      "role": "Input schema (ranges, categories, defaults), test metrics and package versions."
+    },
+    "background.csv": {
+      "sha256": "0196930ab49e6c11df361a5b457492e63ccee490405f485bb094658a413b838a",
+      "bytes": 104352,
+      "role": "Training sample used to construct the LIME tabular explainer at startup."
+    },
+    "examples.csv": {
+      "sha256": "056405dfe0ddc7f5e48bbb99fcda9017c9a871daa5afc14d0413fc9858676137",
+      "bytes": 1229,
+      "role": "De-identified example patients loaded by the Streamlit form."
+    },
+    "mlflow_metadata.json": {
+      "sha256": "dc74a2fd22682d6439595be5802b5db7c6b20227537bf88a60b7878be311fda6",
+      "bytes": 544,
+      "role": "Run IDs, registered model version and alias for lineage (optional at inference)."
+    }
+  },
+  "explainers": {
+    "shap": "shap.TreeExplainer is constructed from model.joblib at app startup.",
+    "lime": "LimeTabularExplainer is constructed from background.csv plus the categorical encoding in feature_metadata.json at app startup."
+  },
+  "inference_policy": "The app only loads these artifacts. It never calls fit() or runs hyperparameter search when serving a prediction."
+}

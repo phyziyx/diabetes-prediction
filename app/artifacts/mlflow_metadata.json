@@ -1,0 +1,15 @@
+{
+  "tracking_uri": "sqlite:///mlflow.db",
+  "experiment_name": "diabetes-readmission",
+  "runs": {
+    "logistic": "4fde9a772d274529b7d44b8dfe449045",
+    "lightgbm": "c59c7d446c3c4641af33bf506977eb46",
+    "xgboost": "61d3c3fdc66e49d084eb850604066685"
+  },
+  "registered_model": "diabetes-readmission-xgb",
+  "model_version": "1",
+  "alias": "champion",
+  "xgboost_run_id": "61d3c3fdc66e49d084eb850604066685",
+  "git_commit": "cd42ae0e0cdf63fb6fb8d560c04d9e5548fd61a8",
+  "generated_at_utc": "2026-12-12T18:52:11.947606+00:00"
+}

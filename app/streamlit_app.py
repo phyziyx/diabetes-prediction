@@ -46,13 +46,30 @@ def load_assets():
     background = pd.read_csv(ARTIFACTS / "background.csv")
     examples = pd.read_csv(ARTIFACTS / "examples.csv")
 
+    mlflow_path = ARTIFACTS / "mlflow_metadata.json"
+    mlflow_metadata = (
+        json.loads(mlflow_path.read_text(encoding="utf-8"))
+        if mlflow_path.exists() else {}
+    )
+
     pipeline = artifact["pipeline"]
     shap_explainer = make_shap_explainer(pipeline)
     lime_bundle = build_lime_explainer(pipeline, background, metadata)
-    return artifact, metadata, background, examples, shap_explainer, lime_bundle
+    return (
+        artifact, metadata, background, examples, shap_explainer, lime_bundle,
+        mlflow_metadata,
+    )
 
 
-artifact, metadata, background, examples, shap_explainer, lime_bundle = load_assets()
+(
+    artifact,
+    metadata,
+    background,
+    examples,
+    shap_explainer,
+    lime_bundle,
+    mlflow_metadata,
+) = load_assets()
 pipeline = artifact["pipeline"]
 feature_columns = metadata["feature_columns"]
 
@@ -200,6 +217,18 @@ with st.sidebar:
     st.write(f"Decision threshold: **{THRESHOLD:.0%}**")
     with st.expander("Package versions"):
         st.json(metadata["versions"])
+    if mlflow_metadata:
+        with st.expander("MLflow lineage"):
+            st.write(
+                f"Run: `{mlflow_metadata.get('xgboost_run_id', 'unknown')}`")
+            st.write(
+                "Registered model: "
+                f"`{mlflow_metadata.get('registered_model', 'unknown')}` "
+                f"v{mlflow_metadata.get('model_version', '?')} "
+                f"(alias `{mlflow_metadata.get('alias', '?')}`)")
+            st.caption(
+                "Lineage only - the app loads the committed artifact and "
+                "does not contact MLflow.")
     st.divider()
     st.caption(
         "SHAP values are in log-odds (raw margin); LIME weights are in "

@@ -14,3 +14,8 @@ data/
 
 # Jupyter checkpoints
 .ipynb_checkpoints/
+
+# Local MLflow tracking stores (the app does not need them)
+mlruns/
+mlartifacts/
+mlflow.db

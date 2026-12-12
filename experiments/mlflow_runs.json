@@ -1,0 +1,102 @@
+{
+  "logistic-baseline": {
+    "run_id": "4fde9a772d274529b7d44b8dfe449045",
+    "params": {
+      "C": 0.1,
+      "l1_ratio": 1,
+      "solver": "liblinear"
+    },
+    "metrics": {
+      "test_roc_auc": 0.6372342055109688,
+      "test_pr_auc": 0.1407555132548602,
+      "test_accuracy": 0.6533370618941089,
+      "test_precision": 0.1237427210164108,
+      "test_recall": 0.533675799086758,
+      "test_f1": 0.20090244950580147
+    }
+  },
+  "lightgbm-comparison": {
+    "run_id": "c59c7d446c3c4641af33bf506977eb46",
+    "params": {
+      "n_estimators": 700,
+      "num_leaves": 63,
+      "max_depth": 5,
+      "learning_rate": 0.01,
+      "min_child_samples": 50,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.6,
+      "reg_alpha": 1,
+      "reg_lambda": 10,
+      "scale_pos_weight": 10.024443955075974,
+      "objective": "binary",
+      "n_jobs": -1,
+      "random_state": 12,
+      "verbosity": -1
+    },
+    "metrics": {
+      "test_roc_auc": 0.6456447257307697,
+      "test_pr_auc": 0.1495751799471588,
+      "test_accuracy": 0.6565529455630127,
+      "test_precision": 0.12727272727272726,
+      "test_recall": 0.5473744292237442,
+      "test_f1": 0.20652525034995153
+    }
+  },
+  "xgboost-final": {
+    "run_id": "61d3c3fdc66e49d084eb850604066685",
+    "params": {
+      "objective": "binary:logistic",
+      "base_score": null,
+      "booster": null,
+      "callbacks": null,
+      "colsample_bylevel": null,
+      "colsample_bynode": null,
+      "colsample_bytree": 0.6,
+      "device": null,
+      "early_stopping_rounds": null,
+      "enable_categorical": true,
+      "eval_metric": "logloss",
+      "feature_types": null,
+      "feature_weights": null,
+      "gamma": null,
+      "grow_policy": null,
+      "importance_type": null,
+      "interaction_constraints": null,
+      "learning_rate": 0.01,
+      "max_bin": null,
+      "max_cat_threshold": null,
+      "max_cat_to_onehot": null,
+      "max_delta_step": null,
+      "max_depth": 5,
+      "max_leaves": null,
+      "min_child_weight": 5,
+      "missing": NaN,
+      "monotone_constraints": null,
+      "multi_strategy": null,
+      "n_estimators": 200,
+      "n_jobs": -1,
+      "num_parallel_tree": null,
+      "random_state": 12,
+      "reg_alpha": 1,
+      "reg_lambda": 1,
+      "sampling_method": null,
+      "scale_pos_weight": 10.024443955075974,
+      "subsample": 0.7,
+      "tree_method": "hist",
+      "validate_parameters": null,
+      "verbosity": null
+    },
+    "metrics": {
+      "test_roc_auc": 0.6439506175414399,
+      "test_pr_auc": 0.14842306885975687,
+      "test_accuracy": 0.6603747203579419,
+      "test_precision": 0.12757367783609205,
+      "test_recall": 0.541095890410959,
+      "test_f1": 0.20646847435478602
+    },
+    "registered_model": "diabetes-readmission-xgb",
+    "model_version": "1",
+    "alias": "champion"
+  }
+}
