@@ -1,0 +1,431 @@
+{
+  "model_name": "XGBoost",
+  "target": "readmit_30",
+  "positive_label": "readmitted within 30 days",
+  "threshold": 0.5,
+  "feature_columns": [
+    "race",
+    "gender",
+    "age",
+    "time_in_hospital",
+    "num_lab_procedures",
+    "num_procedures",
+    "num_medications",
+    "number_outpatient",
+    "number_emergency",
+    "number_inpatient",
+    "number_diagnoses",
+    "admission_type",
+    "discharge_group",
+    "admission_source",
+    "diag_1_group",
+    "diag_2_group",
+    "diag_3_group",
+    "max_glu_serum_ord",
+    "A1Cresult_ord",
+    "metformin_ord",
+    "repaglinide_ord",
+    "nateglinide_ord",
+    "chlorpropamide_ord",
+    "glimepiride_ord",
+    "glipizide_ord",
+    "glyburide_ord",
+    "pioglitazone_ord",
+    "rosiglitazone_ord",
+    "acarbose_ord",
+    "miglitol_ord",
+    "insulin_ord",
+    "glyburide-metformin_ord",
+    "glipizide-metformin_ord",
+    "tolbutamide_ord",
+    "tolazamide_ord",
+    "change_ord",
+    "diabetesMed_ord"
+  ],
+  "numeric": {
+    "age": {
+      "min": 5.0,
+      "max": 95.0,
+      "median": 65.0,
+      "mean": 65.65186386643921,
+      "default": 65.0,
+      "integer": true,
+      "step": 1
+    },
+    "time_in_hospital": {
+      "min": 1.0,
+      "max": 14.0,
+      "median": 3.0,
+      "mean": 4.289130009228446,
+      "default": 3.0,
+      "integer": true,
+      "step": 1
+    },
+    "num_lab_procedures": {
+      "min": 1.0,
+      "max": 132.0,
+      "median": 44.0,
+      "mean": 43.07547750216729,
+      "default": 44.0,
+      "integer": true,
+      "step": 1
+    },
+    "num_procedures": {
+      "min": 0.0,
+      "max": 6.0,
+      "median": 1.0,
+      "mean": 1.4305769176990408,
+      "default": 1.0,
+      "integer": true,
+      "step": 1
+    },
+    "num_medications": {
+      "min": 1.0,
+      "max": 81.0,
+      "median": 14.0,
+      "mean": 15.70502530831399,
+      "default": 14.0,
+      "integer": true,
+      "step": 1
+    },
+    "number_outpatient": {
+      "min": 0.0,
+      "max": 42.0,
+      "median": 0.0,
+      "mean": 0.2800693531698314,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "number_emergency": {
+      "min": 0.0,
+      "max": 42.0,
+      "median": 0.0,
+      "mean": 0.10354036745994015,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "number_inpatient": {
+      "min": 0.0,
+      "max": 12.0,
+      "median": 0.0,
+      "mean": 0.1778293576442294,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "number_diagnoses": {
+      "min": 1.0,
+      "max": 16.0,
+      "median": 8.0,
+      "mean": 7.245700383120333,
+      "default": 8.0,
+      "integer": true,
+      "step": 1
+    },
+    "max_glu_serum_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.08301406638888112,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "A1Cresult_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.39829133924326743,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "metformin_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.4248580776867362,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "repaglinide_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.026510808467798318,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "nateglinide_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.014038423893285606,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "chlorpropamide_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.0020554266058894263,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "glimepiride_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.10608518135294612,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "glipizide_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.25744567801113005,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "glyburide_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.22243351324142174,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "pioglitazone_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.1498224223272463,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "rosiglitazone_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.1323163399423921,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "acarbose_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.00578875248189267,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "miglitol_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.0005592997567046058,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "insulin_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 1.0,
+      "mean": 1.0158561481025756,
+      "default": 1.0,
+      "integer": true,
+      "step": 1
+    },
+    "glyburide-metformin_ord": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "mean": 0.014080371375038451,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "glipizide-metformin_ord": {
+      "min": 0.0,
+      "max": 2.0,
+      "median": 0.0,
+      "mean": 0.00019575491484661204,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "tolbutamide_ord": {
+      "min": 0.0,
+      "max": 2.0,
+      "median": 0.0,
+      "mean": 0.0005313347688693756,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "tolazamide_ord": {
+      "min": 0.0,
+      "max": 2.0,
+      "median": 0.0,
+      "mean": 0.0008389496350569087,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "change_ord": {
+      "min": 0.0,
+      "max": 1.0,
+      "median": 0.0,
+      "mean": 0.44777538521770743,
+      "default": 0.0,
+      "integer": true,
+      "step": 1
+    },
+    "diabetesMed_ord": {
+      "min": 0.0,
+      "max": 1.0,
+      "median": 1.0,
+      "mean": 0.7595150871109371,
+      "default": 1.0,
+      "integer": true,
+      "step": 1
+    }
+  },
+  "categorical": {
+    "race": {
+      "categories": [
+        "AfricanAmerican",
+        "Asian",
+        "Caucasian",
+        "Hispanic",
+        "Other",
+        "unknown"
+      ],
+      "default": "Caucasian"
+    },
+    "gender": {
+      "categories": [
+        "Female",
+        "Male",
+        "unknown"
+      ],
+      "default": "Female"
+    },
+    "admission_type": {
+      "categories": [
+        "elective",
+        "emergency",
+        "newborn",
+        "other_unknown",
+        "urgent"
+      ],
+      "default": "emergency"
+    },
+    "discharge_group": {
+      "categories": [
+        "discharged_home",
+        "expired_or_hospice",
+        "home_with_services",
+        "left_against_advice",
+        "other_unknown",
+        "still_inpatient",
+        "transferred_or_other_facility"
+      ],
+      "default": "discharged_home"
+    },
+    "admission_source": {
+      "categories": [
+        "delivery",
+        "emergency_room",
+        "other_unknown",
+        "referral",
+        "transfer"
+      ],
+      "default": "emergency_room"
+    },
+    "diag_1_group": {
+      "categories": [
+        "circulatory",
+        "diabetes",
+        "digestive",
+        "genitourinary",
+        "infectious",
+        "injury",
+        "missing",
+        "musculoskeletal",
+        "neoplasms",
+        "other",
+        "respiratory"
+      ],
+      "default": "circulatory"
+    },
+    "diag_2_group": {
+      "categories": [
+        "circulatory",
+        "diabetes",
+        "digestive",
+        "genitourinary",
+        "infectious",
+        "injury",
+        "missing",
+        "musculoskeletal",
+        "neoplasms",
+        "other",
+        "respiratory"
+      ],
+      "default": "circulatory"
+    },
+    "diag_3_group": {
+      "categories": [
+        "circulatory",
+        "diabetes",
+        "digestive",
+        "genitourinary",
+        "infectious",
+        "injury",
+        "missing",
+        "musculoskeletal",
+        "neoplasms",
+        "other",
+        "respiratory"
+      ],
+      "default": "circulatory"
+    }
+  },
+  "metrics": {
+    "test_roc_auc": 0.6439506175414399,
+    "test_pr_auc": 0.14842306885975687,
+    "test_accuracy": 0.6603747203579419,
+    "test_precision": 0.12757367783609205,
+    "test_recall": 0.541095890410959,
+    "test_f1": 0.20646847435478602,
+    "positive_rate": 0.08799183422355211,
+    "train_rows": 50062,
+    "test_rows": 21456
+  },
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "shap": "0.54.1",
+    "lime": "0.2.0.1",
+    "matplotlib": "3.11.2",
+    "streamlit": "1.68.0"
+  },
+  "trained_on": "X_train (70% of the deduplicated cleaned data)"
+}
